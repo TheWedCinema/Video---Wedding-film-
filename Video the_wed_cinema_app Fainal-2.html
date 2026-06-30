@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>The Wed Cinema | Asraf Khan Studios</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Premium Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        cinema: {
+                            bg: '#050505',
+                            panel: '#111113',
+                            border: '#1f1f23',
+                            gold: '#d4af37',
+                            goldHover: '#c19b2e',
+                            muted: '#8e8e93',
+                            overlay: 'rgba(5, 5, 5, 0.95)'
+                        }
+                    },
+                    animation: {
+                        'intro-zoom': 'introZoom 3.5s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                        'fade-out': 'fadeOut 0.8s ease-in-out forwards',
+                        'slide-up': 'slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                    },
+                    keyframes: {
+                        introZoom: {
+                            '0%': { transform: 'scale(0.95)', opacity: '0' },
+                            '15%': { opacity: '1' },
+                            '85%': { opacity: '1', transform: 'scale(1.05)' },
+                            '100%': { transform: 'scale(1.15)', opacity: '0' }
+                        },
+                        fadeOut: {
+                            '0%': { opacity: '1', visibility: 'visible' },
+                            '100%': { opacity: '0', visibility: 'hidden' }
+                        },
+                        slideUp: {
+                            '0%': { transform: 'translateY(30px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { 
+            background-color: #050505; 
+            color: #ffffff; 
+            overflow-x: hidden; 
+            -webkit-tap-highlight-color: transparent;
+            user-select: none; /* Basic protection */
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .premium-transition { transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+        .hero-vignette { background: linear-gradient(to top, #050505 0%, rgba(5,5,5,0.1) 50%, rgba(5,5,5,0.9) 100%); }
+        .tab-content { display: none; animation: fadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .profile-card:hover img { transform: scale(1.05); border-color: #d4af37; }
+        .remote-trackpad { background: radial-gradient(circle at center, #222226 0%, #0d0d0f 100%); box-shadow: inset 0 0 30px rgba(0,0,0,0.9), 0 15px 40px rgba(0,0,0,0.7); touch-action: none; }
+
+        /* DRM Protection Overlay */
+        .drm-protected::before {
+            content: ''; position: absolute; inset: 0; z-index: 10; pointer-events: none;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><text x="50%" y="50%" fill="rgba(255,255,255,0.03)" font-size="12" font-family="sans-serif" text-anchor="middle" transform="rotate(-45, 100, 100)">ASRAF KHAN STUDIOS</text></svg>');
+        }
+    </style>
+</head>
+<body class="selection:bg-cinema-gold selection:text-black" oncontextmenu="return false;">
+
+    <!-- Intro Studio Branding Screen -->
+    <div id="studio-intro" class="fixed inset-0 z-[600] bg-black flex flex-col items-center justify-center transition-all duration-800">
+        <div class="text-center animate-intro-zoom">
+            <h1 class="font-serif text-5xl md:text-7xl text-white tracking-widest">AK<span class="text-cinema-gold">.</span></h1>
+            <p class="text-[10px] uppercase tracking-[0.4em] text-cinema-muted mt-4 font-bold">Asraf Khan Studios</p>
+        </div>
+    </div>
+
+    <!-- 1. PROFILES (NETFLIX STYLE) -->
+    <div id="profile-gate" class="fixed inset-0 z-[400] bg-cinema-bg flex flex-col items-center justify-center transition-all duration-700 opacity-0 pointer-events-none">
+        <h2 class="font-serif text-3xl md:text-5xl text-white mb-10 animate-slide-up">Who's watching?</h2>
+        <div class="flex items-center space-x-6 md:space-x-10 animate-slide-up" style="animation-delay: 0.1s;">
+            <div class="flex flex-col items-center cursor-pointer profile-card group" onclick="enterPlatform('Bride & Groom')">
+                <div class="w-20 h-20 md:w-32 md:h-32 rounded-md overflow-hidden border-2 border-transparent premium-transition">
+                    <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=200&q=80" class="w-full h-full object-cover premium-transition">
+                </div>
+                <span class="mt-3 text-sm font-medium text-zinc-400 group-hover:text-white premium-transition">Akshay & Anjali</span>
+            </div>
+            <div class="flex flex-col items-center cursor-pointer profile-card group" onclick="enterPlatform('Family')">
+                <div class="w-20 h-20 md:w-32 md:h-32 rounded-md overflow-hidden border-2 border-transparent premium-transition">
+                    <img src="https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=200&q=80" class="w-full h-full object-cover premium-transition">
+                </div>
+                <span class="mt-3 text-sm font-medium text-zinc-400 group-hover:text-white premium-transition">Family</span>
+            </div>
+            <div class="flex flex-col items-center cursor-pointer profile-card group" onclick="enterPlatform('Guest')">
+                <div class="w-20 h-20 md:w-32 md:h-32 rounded-md bg-zinc-800 border-2 border-transparent flex items-center justify-center premium-transition">
+                    <i data-lucide="users" class="w-8 h-8 text-zinc-500 group-hover:text-cinema-gold"></i>
+                </div>
+                <span class="mt-3 text-sm font-medium text-zinc-400 group-hover:text-white premium-transition">Guest</span>
+            </div>
+        </div>
+        <button onclick="openModal('modal-studio-admin')" class="absolute top-8 right-8 text-zinc-600 hover:text-white transition" title="Studio Admin"><i data-lucide="settings"></i></button>
+    </div>
+
+    <!-- 2. MAIN NAVIGATION -->
+    <nav id="main-nav" class="fixed top-0 left-0 right-0 z-50 px-4 md:px-8 py-6 transition-all duration-500 opacity-0 pointer-events-none transform -translate-y-4 bg-gradient-to-b from-black/80 to-transparent">
+        <div class="max-w-[1800px] mx-auto flex justify-between items-center">
+            
+            <div class="flex items-center space-x-3">
+                <span class="font-serif text-xl md:text-3xl tracking-widest text-white font-semibold cursor-pointer" onclick="switchTab('cinema')">AK<span class="text-cinema-gold">.</span></span>
+                <span class="h-5 w-px bg-white/20 hidden md:block"></span>
+                <span class="text-[9px] uppercase tracking-[0.4em] text-cinema-muted hidden md:block font-bold">Asraf Khan Studios</span>
+            </div>
+
+            <div class="hidden md:flex items-center bg-black/60 border border-white/10 backdrop-blur-md rounded-full p-1 shadow-2xl">
+                <button onclick="switchTab('cinema')" id="tab-cinema" class="px-8 py-2.5 rounded-full text-[10px] uppercase tracking-widest font-black bg-white text-black premium-transition shadow-lg">Cinema Hub</button>
+                <button onclick="switchTab('photo')" id="tab-photo" class="px-8 py-2.5 rounded-full text-[10px] uppercase tracking-widest font-black text-cinema-muted hover:text-white premium-transition">Photo Vault</button>
+            </div>
+
+            <div class="flex items-center space-x-4">
+                <button onclick="openCastModal()" class="flex items-center space-x-2 px-5 py-2.5 rounded-full bg-cinema-panel/80 border border-white/10 hover:border-cinema-gold text-white hover:text-cinema-gold transition backdrop-blur-md group shadow-xl">
+                    <i data-lucide="monitor-play" class="w-4 h-4 group-hover:animate-pulse"></i>
+                    <span class="text-[10px] uppercase tracking-widest font-bold hidden lg:block">Watch on TV</span>
+                </button>
+                <button onclick="openModal('modal-studio-admin')" class="w-10 h-10 rounded-full bg-cinema-panel/80 border border-white/10 flex items-center justify-center text-white hover:text-cinema-gold hover:border-cinema-gold premium-transition shadow-xl" title="Studio Admin">
+                    <i data-lucide="sliders" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Mobile Navigation Bar -->
+    <div class="md:hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-black/90 backdrop-blur-2xl border border-white/10 rounded-full p-1 flex w-[90%] max-w-sm shadow-[0_20px_50px_rgba(0,0,0,0.9)] opacity-0 transition-all duration-500 pointer-events-none" id="mob-nav">
+        <button onclick="switchTab('cinema')" id="mob-tab-cinema" class="flex-1 py-3.5 rounded-full text-[10px] uppercase tracking-widest font-bold bg-white text-black premium-transition shadow-lg">Cinema</button>
+        <button onclick="switchTab('photo')" id="mob-tab-photo" class="flex-1 py-3.5 rounded-full text-[10px] uppercase tracking-widest font-bold text-cinema-muted premium-transition">Photos</button>
+    </div>
+
+    <!-- Active TV Connection Banner -->
+    <div id="active-cast-banner" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-40 bg-cinema-gold text-black px-6 py-2.5 rounded-full shadow-2xl flex items-center space-x-3 hidden cursor-pointer transition-all hover:scale-105" onclick="openCastModal()">
+        <i data-lucide="cast" class="w-4 h-4 animate-pulse"></i>
+        <span class="text-[10px] uppercase tracking-widest font-black" id="cast-banner-text">Connected to TV</span>
+    </div>
+
+    <!-- 3. CINEMA VIEW -->
+    <main id="view-cinema" class="tab-content pt-0 pb-12 active">
+        
+        <!-- Hero: Auto-playing Trailer -->
+        <div class="relative w-full h-[90vh] md:h-[100vh] bg-black overflow-hidden">
+            <video id="hero-video-player" class="w-full h-full object-cover opacity-60 scale-105 drm-protected" autoplay muted loop playsinline>
+                <source src="https://assets.mixkit.co/videos/preview/mixkit-bridegroom-whispering-something-in-brides-ear-at-wedding-41587-large.mp4" type="video/mp4">
+            </video>
+            <div class="absolute inset-0 hero-vignette"></div>
+            
+            <div class="absolute inset-0 flex flex-col justify-end px-6 md:px-16 pb-32 max-w-[1800px] mx-auto w-full z-10">
+                <div class="flex flex-wrap items-center gap-3 mb-4">
+                    <span class="bg-red-600 text-white text-[9px] font-black uppercase tracking-[0.25em] px-3 py-1 rounded shadow-lg flex items-center"><span class="w-1.5 h-1.5 bg-white rounded-full mr-2 animate-pulse"></span>Live Premiere</span>
+                    <span class="text-[10px] text-cinema-gold font-bold tracking-widest uppercase border border-cinema-gold/30 px-2 py-0.5 rounded">4K HDR</span>
+                    <span class="text-[10px] text-zinc-400 font-bold tracking-widest uppercase border border-white/10 px-2 py-0.5 rounded"><i data-lucide="shield-check" class="w-3 h-3 inline mr-1"></i>DRM Protected</span>
+                </div>
+                
+                <h1 class="font-serif text-5xl md:text-8xl italic text-white leading-none mb-4 drop-shadow-[0_10px_20px_rgba(0,0,0,0.9)]">The Wedding Story</h1>
+                
+                <p class="text-sm md:text-base text-zinc-300 font-light max-w-xl mb-8 leading-relaxed drop-shadow-md">
+                    Experience the royal destination wedding. A masterfully crafted cinematic documentary highlighting the magic, love, and traditions.
+                </p>
+                
+                <div class="flex flex-wrap items-center gap-4">
+                    <button onclick="launchPremiumCinema('premiumFilms', 1)" class="bg-white text-black hover:bg-gray-200 px-8 py-4 rounded font-black text-xs md:text-sm uppercase tracking-widest flex items-center premium-transition shadow-2xl">
+                        <i data-lucide="play" class="w-5 h-5 mr-2 fill-current"></i> Play Film
+                    </button>
+                    <button onclick="openCastModal()" class="bg-cinema-panel/60 border border-white/10 hover:border-white text-white px-8 py-4 rounded font-bold text-xs md:text-sm uppercase tracking-widest flex items-center premium-transition backdrop-blur-md">
+                        <i data-lucide="monitor-play" class="w-5 h-5 mr-2"></i> Watch on TV
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="max-w-[1800px] mx-auto px-6 md:px-16 -mt-16 relative z-20 space-y-12">
+            
+            <!-- A. Premium Cinematic Films (SDE, Main Film, Highlights) -->
+            <div>
+                <h4 class="text-sm md:text-base font-bold text-white mb-4">The Cinematic Masterpieces</h4>
+                <div class="flex overflow-x-auto space-x-4 pb-4 no-scrollbar" id="shelf-premium">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+
+            <!-- B. Full Event Coverages -->
+            <div>
+                <h4 class="text-sm md:text-base font-bold text-white mb-4">Complete Event Archives</h4>
+                <div class="flex overflow-x-auto space-x-4 pb-4 no-scrollbar" id="shelf-events">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+
+            <!-- C. Social Media Reels -->
+            <div>
+                <div class="flex justify-between items-end mb-4">
+                    <h4 class="text-sm md:text-base font-bold text-white">Social Media Cuts & Reels</h4>
+                    <span class="text-[10px] text-zinc-500 uppercase tracking-widest">Share on Instagram</span>
+                </div>
+                <div class="flex overflow-x-auto space-x-4 pb-4 no-scrollbar" id="shelf-reels">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+
+            <!-- D. Guest Upload Block -->
+            <div class="mt-8 border border-white/5 bg-gradient-to-r from-black to-zinc-900 rounded-xl p-4 md:p-6 flex flex-col md:flex-row items-center justify-between gap-4 group cursor-pointer hover:border-white/20 transition shadow-xl" onclick="openUploadModal()">
+               <div class="flex items-center gap-4">
+                   <div class="w-10 h-10 bg-cinema-gold/10 rounded-full flex items-center justify-center text-cinema-gold group-hover:scale-110 transition">
+                       <i data-lucide="camera" class="w-5 h-5"></i>
+                   </div>
+                   <div>
+                       <p class="text-sm font-bold text-white">Share Your Memories</p>
+                       <p class="text-[10px] text-zinc-400 mt-1">Upload your best photos & videos. Subject to photographer approval.</p>
+                   </div>
+               </div>
+               <button class="text-[10px] uppercase font-bold bg-white text-black px-6 py-2.5 rounded-full hover:bg-gray-200 transition w-full md:w-auto text-center">Guest Upload</button>
+            </div>
+            
+            <!-- Studio Branding Footer -->
+            <div class="mt-16 pt-8 border-t border-white/5 flex flex-col items-center justify-center text-center space-y-3 pb-8">
+                <span class="text-[9px] uppercase tracking-[0.4em] text-cinema-gold font-black">Premier Cinematography</span>
+                <p class="font-serif text-2xl text-white">Asraf Khan Studios</p>
+                <p class="text-xs text-zinc-500 max-w-md">Capturing moments that turn into lifelong memories. Powered by cutting-edge cinema tech.</p>
+                
+                <div class="flex items-center gap-3 mt-4">
+                    <a href="javascript:showToast('Opening Studio Chat...', 'info')" class="flex items-center text-[10px] uppercase font-bold tracking-wider text-white hover:text-cinema-gold transition bg-white/5 px-4 py-2 rounded-full border border-white/10">
+                        <i data-lucide="message-circle" class="w-3.5 h-3.5 mr-2"></i> Chat with us
+                    </a>
+                    <a href="tel:+919876543210" class="flex items-center text-[10px] uppercase font-bold tracking-wider text-white hover:text-cinema-gold transition bg-white/5 px-4 py-2 rounded-full border border-white/10">
+                        <i data-lucide="phone" class="w-3.5 h-3.5 mr-2"></i> Call Studio
+                    </a>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- 3.B PHOTO VAULT VIEW -->
+    <main id="view-photo" class="tab-content pt-32 pb-12 max-w-[1800px] mx-auto px-6 md:px-16 min-h-screen">
+        <div class="mb-12 flex flex-col md:flex-row md:items-end justify-between gap-6">
+            <div>
+                <h2 class="font-serif text-4xl md:text-5xl text-white mb-3">The Photo Vault</h2>
+                <p class="text-zinc-400 text-sm">High-resolution memories captured across all events.</p>
+            </div>
+            <button class="bg-white/10 hover:bg-white hover:text-black text-white px-6 py-3 rounded-full text-[10px] uppercase font-bold tracking-widest transition flex items-center gap-2 w-fit" onclick="showToast('Preparing zip file for download...', 'info')">
+                <i data-lucide="download" class="w-4 h-4"></i> Download All
+            </button>
+        </div>
+
+        <!-- Dynamic Masonry Layout for Photos -->
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 auto-rows-[250px]" id="photo-grid-container">
+            <!-- Populated by JS -->
+        </div>
+        
+        <!-- Guest Upload Block (Photo Vault specific) -->
+        <div class="mt-8 border border-white/5 bg-gradient-to-r from-black to-zinc-900 rounded-xl p-4 md:p-6 flex flex-col md:flex-row items-center justify-between gap-4 group cursor-pointer hover:border-white/20 transition shadow-xl" onclick="openUploadModal()">
+            <div class="flex items-center gap-4">
+                <div class="w-10 h-10 bg-cinema-gold/10 rounded-full flex items-center justify-center text-cinema-gold group-hover:scale-110 transition">
+                    <i data-lucide="image-plus" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <p class="text-sm font-bold text-white">Add to the Vault</p>
+                    <p class="text-[10px] text-zinc-400 mt-1">Upload photos to the master gallery (Requires Studio Approval).</p>
+                </div>
+            </div>
+            <button class="text-[10px] uppercase font-bold bg-white text-black px-6 py-2.5 rounded-full hover:bg-gray-200 transition w-full md:w-auto text-center">Guest Upload</button>
+         </div>
+
+         <!-- Studio Branding Footer -->
+         <div class="mt-16 pt-8 border-t border-white/5 flex flex-col items-center justify-center text-center space-y-3 pb-8">
+            <span class="text-[9px] uppercase tracking-[0.4em] text-cinema-gold font-black">Premier Cinematography</span>
+            <p class="font-serif text-2xl text-white">Asraf Khan Studios</p>
+            <div class="flex items-center gap-3 mt-4">
+                <a href="javascript:showToast('Opening Studio Chat...', 'info')" class="flex items-center text-[10px] uppercase font-bold tracking-wider text-white hover:text-cinema-gold transition bg-white/5 px-4 py-2 rounded-full border border-white/10">
+                    <i data-lucide="message-circle" class="w-3.5 h-3.5 mr-2"></i> Chat with us
+                </a>
+            </div>
+        </div>
+    </main>
+
+    <!-- 4. ADVANCED OTT THEATRE (Cinematic Player) -->
+    <div id="modal-ott-theatre" class="fixed inset-0 z-[400] bg-black hidden opacity-0 transition-all duration-500 flex flex-col cursor-none" onmousemove="handlePlayerUIVisibility()">
+        
+        <div class="absolute inset-0 flex items-center justify-center bg-black drm-protected">
+            <video id="ott-core-stream" class="w-full h-full max-h-screen object-contain" playsinline>
+                <source src="" type="video/mp4">
+            </video>
+            <div id="ott-buffer-loader" class="absolute inset-0 flex items-center justify-center bg-black/60 hidden pointer-events-none z-10">
+                <i data-lucide="loader-2" class="w-16 h-16 text-cinema-gold animate-spin"></i>
+            </div>
+            <div class="absolute top-10 right-10 opacity-20 pointer-events-none select-none z-0 hidden md:block">
+                <p class="font-serif text-3xl text-white">AK.</p>
+            </div>
+        </div>
+
+        <div id="ott-ui-hud-wrapper" class="absolute inset-0 flex flex-col justify-between p-6 md:p-10 bg-gradient-to-b from-black/90 via-transparent to-black/90 premium-transition opacity-100 z-20">
+            <header class="flex justify-between items-center w-full">
+                <div class="flex items-center gap-4">
+                    <button onclick="closeOTTTheatre()" class="w-12 h-12 bg-black/50 backdrop-blur border border-white/10 hover:bg-white hover:text-black rounded-full flex items-center justify-center text-white premium-transition cursor-pointer">
+                        <i data-lucide="arrow-left" class="w-6 h-6"></i>
+                    </button>
+                    <div>
+                        <h3 class="font-serif text-xl md:text-3xl text-white tracking-wide" id="ott-lbl-title">Film Title</h3>
+                        <p class="text-[10px] uppercase tracking-widest text-zinc-400 font-bold mt-1">Asraf Khan Studios &bull; <span class="text-cinema-gold">4K Master</span></p>
+                    </div>
+                </div>
+
+                <div class="flex items-center space-x-4">
+                    <button id="btn-share-hud" onclick="triggerNativeShareFromPlayer()" class="w-12 h-12 bg-black/50 backdrop-blur border border-white/10 hover:border-cinema-gold rounded-full flex items-center justify-center text-white hover:text-cinema-gold premium-transition cursor-pointer" title="Share Video">
+                        <i data-lucide="share-2" class="w-5 h-5"></i>
+                    </button>
+                    <button id="btn-download-hud" onclick="openDownloadVaultFromPlayer()" class="flex items-center gap-2 bg-cinema-panel border border-white/20 hover:border-white text-white px-5 py-3 rounded-full text-[10px] font-black uppercase tracking-widest premium-transition cursor-pointer">
+                        <i data-lucide="download"></i> <span class="hidden sm:block">Save / Download</span>
+                    </button>
+                </div>
+            </header>
+
+            <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                <button onclick="toggleOTTPlayback(event)" id="ott-center-play-trigger" class="w-24 h-24 bg-black/40 backdrop-blur-xl border border-white/20 rounded-full flex items-center justify-center text-white premium-transition pointer-events-auto cursor-pointer shadow-2xl hover:scale-110">
+                    <i data-lucide="play" class="w-10 h-10 ml-1 fill-current" id="ott-icon-center-play"></i>
+                </button>
+            </div>
+
+            <div class="w-full max-w-[1600px] mx-auto space-y-6">
+                <!-- Scrub Bar -->
+                <div class="flex items-center gap-4 cursor-pointer group" id="ott-scrub-container">
+                    <span id="ott-txt-current-time" class="text-sm font-mono text-white font-medium w-16 text-right drop-shadow">00:00</span>
+                    <div class="relative flex-1 h-1.5 bg-white/20 rounded-full overflow-hidden transition-all group-hover:h-3">
+                        <input type="range" id="ott-range-seeker" min="0" max="100" value="0" step="0.1" oninput="executeVideoSeek(this.value)" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-30">
+                        <div id="ott-fill-progress" class="absolute left-0 top-0 h-full bg-cinema-gold pointer-events-none w-0"></div>
+                    </div>
+                    <span id="ott-txt-duration" class="text-sm font-mono text-zinc-400 font-medium w-16 text-left drop-shadow">00:00</span>
+                </div>
+
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="flex items-center gap-6">
+                        <button onclick="seekIncremental(-10)" class="text-white hover:text-cinema-gold transition cursor-pointer"><i data-lucide="rotate-ccw" class="w-7 h-7"></i></button>
+                        <button onclick="toggleOTTPlayback(event)" class="text-white hover:text-cinema-gold transition cursor-pointer"><i data-lucide="play" class="w-8 h-8 fill-current" id="ott-icon-bottom-play"></i></button>
+                        <button onclick="seekIncremental(10)" class="text-white hover:text-cinema-gold transition cursor-pointer"><i data-lucide="rotate-cw" class="w-7 h-7"></i></button>
+                        
+                        <div class="flex items-center gap-3 border-l border-white/20 pl-6 ml-2">
+                            <button onclick="toggleVideoMute()" class="text-white hover:text-cinema-gold transition cursor-pointer"><i data-lucide="volume-2" class="w-5 h-5" id="ott-icon-volume"></i></button>
+                            <input type="range" id="ott-volume-slider" min="0" max="1" step="0.1" value="1" oninput="adjustPlayerVolume(this.value)" class="w-20 accent-cinema-gold h-1.5 rounded bg-white/20 cursor-pointer hidden md:block">
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-5">
+                        <div class="bg-black/60 backdrop-blur border border-white/10 rounded-full px-4 py-2 flex items-center">
+                            <select id="ott-quality-selector" onchange="switchQualityTier(this.value)" class="bg-transparent text-white text-[10px] uppercase font-bold tracking-widest outline-none cursor-pointer appearance-none">
+                                <option value="auto" selected>Auto / 4K</option>
+                                <option value="2k">2K HD</option>
+                                <option value="1080p">1080p</option>
+                                <option value="720p">720p</option>
+                            </select>
+                            <i data-lucide="chevron-up" class="w-3 h-3 text-zinc-400 ml-2"></i>
+                        </div>
+                        <button onclick="executeFullscreenToggle()" class="text-white hover:text-cinema-gold transition cursor-pointer"><i data-lucide="maximize" class="w-6 h-6"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. SMART TV CONNECT -->
+    <div id="modal-cast" class="fixed inset-0 z-[500] bg-black/95 backdrop-blur-xl flex items-center justify-center hidden opacity-0 transition-all duration-300">
+        <div class="bg-cinema-panel border border-cinema-border rounded-3xl p-6 md:p-10 max-w-md w-full mx-4 text-center relative shadow-2xl">
+            <button onclick="closeModal('modal-cast')" class="absolute top-6 right-6 text-zinc-500 hover:text-white"><i data-lucide="x"></i></button>
+            
+            <div id="cast-setup-view">
+                <div class="w-16 h-16 bg-black border border-cinema-gold rounded-full flex items-center justify-center mx-auto mb-6 shadow-[0_0_20px_rgba(212,175,55,0.3)]">
+                    <i data-lucide="tv" class="w-8 h-8 text-cinema-gold"></i>
+                </div>
+                <h3 class="font-serif text-3xl text-white mb-2">Watch on TV</h3>
+                <p class="text-[10px] text-cinema-muted uppercase tracking-wider mb-8">Connect your phone to your Smart TV</p>
+                
+                <div class="bg-black border border-white/10 rounded-2xl p-5 mb-4 text-left">
+                    <p class="text-xs text-white font-bold mb-1">Option 1: Smart TV Browser</p>
+                    <p class="text-[10px] text-zinc-500 mb-4">Open <span class="text-cinema-gold font-mono">watch.wedcinema.com</span> on your TV browser and enter the code below.</p>
+                    <div class="flex items-center space-x-2">
+                        <input type="text" placeholder="Enter 6-Digit Code" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-4 py-3 text-center text-sm font-bold tracking-[0.3em] text-white focus:outline-none focus:border-cinema-gold uppercase">
+                        <button onclick="commitDevicePairHandshake('Linked Smart TV')" class="bg-cinema-gold text-black px-4 py-3 rounded-lg font-bold"><i data-lucide="arrow-right"></i></button>
+                    </div>
+                </div>
+
+                <div class="relative w-full py-2 mb-4">
+                    <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-white/10"></div></div>
+                    <div class="relative flex justify-center"><span class="bg-cinema-panel px-4 text-[9px] text-zinc-600 uppercase tracking-widest font-bold">Or Cast Directly</span></div>
+                </div>
+
+                <div class="space-y-2">
+                    <button onclick="commitDevicePairHandshake('Apple TV (Living Room)')" class="w-full bg-zinc-900 border border-zinc-800 hover:border-white rounded-xl p-4 flex items-center justify-between premium-transition group">
+                        <div class="flex items-center"><i data-lucide="airplay" class="w-5 h-5 mr-3 text-zinc-400 group-hover:text-white"></i><span class="text-sm font-medium text-white">Apple TV</span></div>
+                    </button>
+                </div>
+            </div>
+
+            <div id="cast-remote-view" class="hidden absolute inset-0 bg-cinema-panel flex flex-col p-6 rounded-3xl">
+                <div class="flex items-center justify-between mb-6">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-green-500/10 text-green-400 text-[9px] font-bold uppercase tracking-wider">
+                        <span class="w-1.5 h-1.5 rounded-full bg-green-500 animate-ping"></span> Live Cast Sync
+                    </span>
+                    <button onclick="terminateCastBroadcast()" class="text-[9px] uppercase font-bold text-red-400 hover:text-red-300">Disconnect</button>
+                </div>
+                <h4 class="font-serif text-2xl text-white text-left mb-1 truncate" id="remote-display-title">TV Display</h4>
+                <p class="text-[9px] text-cinema-gold uppercase tracking-wider text-left mb-6">Your Phone is now the remote</p>
+                
+                <div class="flex-1 w-full remote-trackpad rounded-2xl mb-6 flex flex-col items-center justify-center relative border border-white/5 select-none" onpointerdown="handleRemoteHapticGesture(event)">
+                    <div class="text-white/20 text-[10px] uppercase tracking-widest font-bold pointer-events-none text-center p-4">
+                        <i data-lucide="move" class="w-8 h-8 mx-auto mb-3 opacity-40"></i>
+                        Swipe Horizontal: Seek<br>Swipe Vertical: Volume
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-3 mb-2">
+                    <button onclick="seekIncremental(-10)" class="p-4 rounded-xl bg-zinc-900 border border-zinc-800 text-white flex items-center justify-center hover:bg-zinc-800 shadow-inner"><i data-lucide="rewind" class="w-6 h-6"></i></button>
+                    <button onclick="toggleOTTPlayback(event)" class="p-4 rounded-xl bg-white text-black hover:bg-cinema-gold flex items-center justify-center shadow-lg"><i data-lucide="play" class="w-8 h-8 fill-current" id="ott-icon-remote-play"></i></button>
+                    <button onclick="seekIncremental(10)" class="p-4 rounded-xl bg-zinc-900 border border-zinc-800 text-white flex items-center justify-center hover:bg-zinc-800 shadow-inner"><i data-lucide="fast-forward" class="w-6 h-6"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 6. COLLABORATIVE GUEST UPLOAD -->
+    <div id="modal-guest-upload" class="fixed inset-0 z-[300] bg-black/95 backdrop-blur-xl flex items-center justify-center hidden opacity-0 transition-all duration-300">
+        <div class="bg-cinema-panel border border-cinema-border rounded-3xl p-8 max-w-lg w-full mx-4 text-center relative shadow-2xl">
+            <button onclick="closeModal('modal-guest-upload')" class="absolute top-6 right-6 text-zinc-500 hover:text-white"><i data-lucide="x"></i></button>
+            
+            <div class="w-16 h-16 bg-white/5 border border-white/10 rounded-full flex items-center justify-center mx-auto mb-6 text-white">
+                <i data-lucide="cloud-upload" class="w-8 h-8"></i>
+            </div>
+            
+            <h3 class="font-serif text-3xl text-white mb-2">Upload Memories</h3>
+            <p class="text-xs text-cinema-muted mb-8 leading-relaxed">Add your perspective to the wedding. The studio will review and add it to the final gallery for everyone to see.</p>
+            
+            <div class="border-2 border-dashed border-zinc-700 hover:border-cinema-gold rounded-2xl p-10 cursor-pointer bg-black/50 transition group relative mb-6">
+                <input type="file" multiple accept="image/*,video/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" onchange="simulateGuestUpload(this)">
+                <i data-lucide="plus-circle" class="w-8 h-8 text-zinc-500 mx-auto mb-3 group-hover:text-cinema-gold transition"></i>
+                <p class="text-sm font-bold text-white">Tap or drag files here</p>
+                <p class="text-[10px] text-zinc-500 mt-1 uppercase tracking-wider">Supports MP4, MOV, JPG, PNG</p>
+            </div>
+
+            <div id="upload-progress-ui" class="hidden text-left bg-black border border-white/10 p-4 rounded-xl">
+                <div class="flex justify-between text-[10px] font-bold uppercase tracking-wider text-cinema-gold mb-2"><span id="upload-status">Uploading...</span><span id="upload-pct">0%</span></div>
+                <div class="w-full bg-zinc-900 rounded-full h-1.5"><div id="upload-bar" class="bg-cinema-gold h-1.5 rounded-full w-0 transition-all"></div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 7. PHOTOGRAPHER ADMIN PANEL -->
+    <div id="modal-studio-admin" class="fixed inset-0 z-[700] bg-black/98 flex items-center justify-center hidden opacity-0 transition-all duration-300">
+        <div class="bg-cinema-panel border border-cinema-border rounded-2xl w-full max-w-4xl p-8 relative m-4 shadow-2xl max-h-[90vh] overflow-y-auto no-scrollbar">
+            <button onclick="closeModal('modal-studio-admin')" class="absolute top-6 right-6 text-zinc-500 hover:text-white"><i data-lucide="x"></i></button>
+            
+            <div class="flex items-center space-x-3 border-b border-cinema-border pb-6 mb-8">
+                <i data-lucide="shield-check" class="text-cinema-gold w-6 h-6 animate-pulse"></i>
+                <h3 class="font-serif text-2xl text-white">Studio Command Center <span class="text-xs uppercase tracking-widest font-sans font-black bg-cinema-gold/10 text-cinema-gold px-2.5 py-1 rounded border border-cinema-gold/30 ml-2">Video Delivery OS</span></h3>
+            </div>
+
+            <!-- Tabs Selection -->
+            <div class="flex border-b border-zinc-800 mb-6 gap-2">
+                <button onclick="switchAdminTab('ingest')" id="admin-tab-ingest" class="px-5 py-2.5 text-xs font-black uppercase tracking-widest border-b-2 border-cinema-gold text-cinema-gold transition">Ingest & Transcode</button>
+                <button onclick="switchAdminTab('rules')" id="admin-tab-rules" class="px-5 py-2.5 text-xs font-black uppercase tracking-widest border-b-2 border-transparent text-zinc-400 hover:text-white transition">Delivery Rules</button>
+                <button onclick="switchAdminTab('storage')" id="admin-tab-storage" class="px-5 py-2.5 text-xs font-black uppercase tracking-widest border-b-2 border-transparent text-zinc-400 hover:text-white transition">Storage Optimization</button>
+            </div>
+
+            <!-- TAB 1: Ingest & Transcode -->
+            <div id="admin-panel-ingest" class="space-y-6">
+                <div class="grid md:grid-cols-2 gap-6">
+                    <!-- Configurator Ingestion -->
+                    <div class="bg-zinc-950 border border-zinc-800 p-5 rounded-2xl">
+                        <h4 class="text-xs font-black uppercase tracking-widest text-white mb-4 flex items-center gap-2"><i data-lucide="hard-drive-upload" class="w-4 h-4 text-cinema-gold"></i> Initialize Wedding Ingest</h4>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="text-[10px] text-zinc-500 uppercase tracking-wider font-bold block mb-1">Select Category</label>
+                                <select id="ingest-category" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2.5 text-xs text-white focus:outline-none focus:border-cinema-gold">
+                                    <option value="premiumFilms">Premium Masterpiece (SDE, Highlights, etc.)</option>
+                                    <option value="fullEvents">Complete Event Archives (Haldi, Mehendi, Sangeet)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="text-[10px] text-zinc-500 uppercase tracking-wider font-bold block mb-1">Select Deliverable</label>
+                                <select id="ingest-deliverable" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2.5 text-xs text-white focus:outline-none focus:border-cinema-gold">
+                                    <option value="Same Day Edit">Same Day Edit (SDE)</option>
+                                    <option value="Wedding Highlight Film">Wedding Highlight Film</option>
+                                    <option value="Full Wedding Film">Full Wedding Film (4K Master)</option>
+                                    <option value="Traditional Videos Part 1">Traditional Video Part 1</option>
+                                    <option value="Pre Wedding Film">Pre Wedding Film</option>
+                                    <option value="Drone Film">Drone Film Master</option>
+                                    <option value="Family Films">Family Film Edit</option>
+                                </select>
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="text-[10px] text-zinc-500 uppercase tracking-wider font-bold block mb-1">Simulated File Size</label>
+                                    <select id="ingest-size" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2.5 text-xs text-white focus:outline-none focus:border-cinema-gold">
+                                        <option value="1">1 GB (Highlight Reel)</option>
+                                        <option value="5">5 GB (Drone master)</option>
+                                        <option value="10">10 GB (Full HD video)</option>
+                                        <option value="20">20 GB (4K Master)</option>
+                                        <option value="50">50 GB (Cinematic raw)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="text-[10px] text-zinc-500 uppercase tracking-wider font-bold block mb-1">Category Detail Meta</label>
+                                    <input type="text" id="ingest-meta" value="Cinematic documentary of the events." class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2.5 text-xs text-white focus:outline-none focus:border-cinema-gold">
+                                </div>
+                            </div>
+                            <button onclick="startSimulatedPipeline()" class="w-full bg-cinema-gold hover:bg-cinema-goldHover text-black font-black text-xs uppercase tracking-widest py-3.5 rounded-lg shadow-lg flex items-center justify-center gap-2 transition duration-300">
+                                <i data-lucide="play-circle" class="w-4 h-4"></i> Start Chunk Upload (TUS)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Real-Time Transcoding Pipeline Logs -->
+                    <div class="bg-black border border-zinc-800 p-5 rounded-2xl flex flex-col justify-between">
+                        <div>
+                            <h4 class="text-xs font-black uppercase tracking-widest text-white mb-4 flex items-center gap-2"><i data-lucide="cpu" class="w-4 h-4 text-cinema-gold"></i> FFmpeg Transcode Monitor</h4>
+                            <div class="space-y-3 font-mono text-[9px] bg-zinc-950 border border-zinc-900 p-3.5 rounded-xl h-48 overflow-y-auto no-scrollbar" id="ffmpeg-pipeline-logs">
+                                <span class="text-zinc-600 italic">No active transcoding jobs. Initialize an upload to view output stream logs.</span>
+                            </div>
+                        </div>
+
+                        <!-- Mini Process Tracking Indicators -->
+                        <div class="mt-4 space-y-2">
+                            <div class="flex justify-between text-[10px] font-bold uppercase tracking-wider"><span id="pipeline-status">Idle</span><span id="pipeline-pct">0%</span></div>
+                            <div class="w-full bg-zinc-900 rounded-full h-2"><div id="pipeline-bar" class="bg-cinema-gold h-2 rounded-full w-0 transition-all"></div></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quality Ladder status -->
+                <div class="bg-zinc-950 border border-zinc-900 rounded-xl p-4">
+                    <h5 class="text-[10px] font-black uppercase tracking-widest text-zinc-400 mb-3 block">HLS Encoding Resolution Targets</h5>
+                    <div class="grid grid-cols-6 gap-2" id="transcoder-ladders">
+                        <div class="bg-black border border-zinc-800 p-2 text-center rounded opacity-40 transition" id="ladder-240p"><p class="text-[9px] font-mono text-zinc-500">240p</p><p class="text-[10px] text-zinc-400 mt-1">Pending</p></div>
+                        <div class="bg-black border border-zinc-800 p-2 text-center rounded opacity-40 transition" id="ladder-480p"><p class="text-[9px] font-mono text-zinc-500">480p</p><p class="text-[10px] text-zinc-400 mt-1">Pending</p></div>
+                        <div class="bg-black border border-zinc-800 p-2 text-center rounded opacity-40 transition" id="ladder-720p"><p class="text-[9px] font-mono text-zinc-500">720p</p><p class="text-[10px] text-zinc-400 mt-1">Pending</p></div>
+                        <div class="bg-black border border-zinc-800 p-2 text-center rounded opacity-40 transition" id="ladder-1080p"><p class="text-[9px] font-mono text-zinc-500">1080p</p><p class="text-[10px] text-zinc-400 mt-1">Pending</p></div>
+                        <div class="bg-black border border-zinc-800 p-2 text-center rounded opacity-40 transition" id="ladder-2k"><p class="text-[9px] font-mono text-zinc-500">2K HD</p><p class="text-[10px] text-zinc-400 mt-1">Pending</p></div>
+                        <div class="bg-black border border-zinc-800 p-2 text-center rounded opacity-40 transition" id="ladder-4k"><p class="text-[9px] font-mono text-zinc-500">4K UHD</p><p class="text-[10px] text-zinc-400 mt-1">Pending</p></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: Delivery Rules -->
+            <div id="admin-panel-rules" class="space-y-6 hidden">
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between bg-black border border-zinc-800 rounded-xl p-4">
+                            <div><p class="text-sm font-medium text-white">Allow Client Downloads</p><p class="text-[10px] text-zinc-500">Shows download button on video player</p></div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" id="admin-dl-toggle" checked class="sr-only peer" onchange="toggleDownloadVisibility(this.checked)">
+                                <div class="w-11 h-6 bg-zinc-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-cinema-gold"></div>
+                            </label>
+                        </div>
+                        <div class="flex items-center justify-between bg-black border border-zinc-800 rounded-xl p-4">
+                            <div><p class="text-sm font-medium text-white">Automated Watermarking</p><p class="text-[10px] text-zinc-500">Bake "Asraf Khan Studios" watermark into low bitrates</p></div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" checked class="sr-only peer" onchange="showToast('DRM Watermark updated', 'info')">
+                                <div class="w-11 h-6 bg-zinc-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-cinema-gold"></div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="space-y-4">
+                        <!-- Guest Upload Approvals inside Delivery Rules -->
+                        <div>
+                            <h4 class="text-[10px] uppercase tracking-wider text-zinc-400 mb-3 font-bold flex justify-between">
+                                <span>Pending Guest Uploads</span>
+                                <span id="pending-badge" class="bg-red-600 text-white px-2 py-0.5 rounded text-[8px] hidden">New</span>
+                            </h4>
+                            <div class="bg-black border border-zinc-800 rounded-xl p-2 space-y-2 min-h-[100px]" id="admin-pending-list">
+                                <!-- Populated dynamically via JS -->
+                                <div class="p-4 text-center text-xs text-zinc-600 italic">No pending uploads from guests.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: Storage Optimization -->
+            <div id="admin-panel-storage" class="space-y-6 hidden">
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="bg-zinc-950 border border-zinc-800 p-5 rounded-2xl">
+                        <h4 class="text-xs font-black uppercase tracking-widest text-white mb-4 flex items-center gap-2"><i data-lucide="cloud" class="w-4 h-4 text-cinema-gold"></i> Backblaze B2 Vault Space</h4>
+                        <div class="space-y-4">
+                            <div class="flex justify-between text-xs font-bold"><span class="text-zinc-400">Total Encoded Storage</span><span class="text-white">432 GB / 1 TB</span></div>
+                            <div class="w-full bg-zinc-900 rounded-full h-3"><div class="bg-cinema-gold h-3 rounded-full w-[43%]"></div></div>
+                            <div class="grid grid-cols-2 gap-3 text-xs pt-2">
+                                <div class="bg-black/60 p-3 rounded-xl border border-white/5"><span class="text-[10px] text-zinc-500 block uppercase font-bold mb-1">Egress bandwidth</span><span class="text-white font-bold">128.4 GB</span></div>
+                                <div class="bg-black/60 p-3 rounded-xl border border-white/5"><span class="text-[10px] text-zinc-500 block uppercase font-bold mb-1">Monthly cost</span><span class="text-cinema-gold font-bold">₹214.20 (Savings vs S3)</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Client activity map -->
+                    <div class="bg-zinc-950 border border-zinc-800 p-5 rounded-2xl flex flex-col justify-between">
+                        <div>
+                            <h4 class="text-xs font-black uppercase tracking-widest text-white mb-4 flex items-center gap-2"><i data-lucide="activity" class="w-4 h-4 text-cinema-gold"></i> Engagement Statistics</h4>
+                            <p class="text-xs text-zinc-400 mb-4 leading-relaxed">Observe real-time viewership metric analytics across both television displays and mobile apps.</p>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2 text-center text-xs">
+                            <div class="bg-black p-2 rounded border border-white/5"><p class="text-zinc-500 text-[9px] uppercase font-bold mb-1">TV views</p><p class="text-white font-bold text-lg">42%</p></div>
+                            <div class="bg-black p-2 rounded border border-white/5"><p class="text-zinc-500 text-[9px] uppercase font-bold mb-1">Mobile views</p><p class="text-white font-bold text-lg">58%</p></div>
+                            <div class="bg-black p-2 rounded border border-white/5"><p class="text-zinc-500 text-[9px] uppercase font-bold mb-1">Replay rate</p><p class="text-cinema-gold font-bold text-lg">94%</p></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <button onclick="closeModal('modal-studio-admin')" class="w-full bg-white text-black font-black text-xs uppercase tracking-widest py-4 rounded-xl shadow-lg mt-8 hover:bg-gray-200 transition">Save & Close Admin</button>
+        </div>
+    </div>
+
+    <!-- 8. DOWNLOAD VAULT MODAL -->
+    <div id="modal-download-vault" class="fixed inset-0 z-[500] bg-black/95 backdrop-blur-2xl flex items-center justify-center hidden opacity-0 transition-all duration-300">
+        <div class="bg-cinema-panel border border-cinema-border rounded-3xl p-6 md:p-10 max-w-xl w-full mx-4 relative shadow-2xl">
+            <button onclick="closeModal('modal-download-vault')" class="absolute top-6 right-6 text-zinc-500 hover:text-white bg-black/40 p-2 rounded-full"><i data-lucide="x"></i></button>
+            <div class="mb-6">
+                <span class="bg-cinema-gold/10 text-cinema-gold text-[9px] font-black uppercase tracking-widest px-3 py-1 rounded-full border border-cinema-gold/20 inline-block mb-3">Download Center</span>
+                <h3 class="font-serif text-3xl text-white mb-1" id="dl-vault-title">Save Content</h3>
+            </div>
+            <div class="space-y-3">
+                <div class="bg-black border border-cinema-border p-4 rounded-xl flex items-center justify-between group cursor-pointer hover:border-white transition" onclick="executeVaultDownload()">
+                    <div><span class="text-sm font-bold text-white">1080p HD Format</span><p class="text-[10px] text-zinc-500">Optimized for Mobile/Sharing</p></div>
+                    <button class="bg-white/10 text-white px-4 py-2 rounded uppercase text-[10px] font-bold group-hover:bg-white group-hover:text-black transition">Save</button>
+                </div>
+            </div>
+            <div id="vault-dl-progress-box" class="hidden mt-6 bg-zinc-950 border border-cinema-border p-5 rounded-xl">
+                <div class="flex justify-between text-[10px] font-bold uppercase tracking-wider text-cinema-gold mb-2"><span id="dl-vault-status-lbl">Preparing...</span><span id="dl-vault-percentage-lbl">0%</span></div>
+                <div class="w-full bg-zinc-900 rounded-full h-2"><div id="dl-vault-progress-fill" class="bg-cinema-gold h-2 rounded-full transition-all duration-300 w-0"></div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATIONS -->
+    <div id="toast-container" class="fixed top-6 right-6 z-[999] flex flex-col gap-3 max-w-sm w-full pointer-events-none"></div>
+
+    <!-- JAVASCRIPT ENGINE -->
+    <script>
+        // --- MASTER DATA & STATE ---
+        const MASTER_DB = {
+            premiumFilms: [
+                { id: 1, title: "Same Day Edit (SDE)", duration: "05:12", url: "https://assets.mixkit.co/videos/preview/mixkit-wedding-shoot-of-the-bride-posing-for-photos-41582-large.mp4", meta: "Instant wedding day highlight.", img: "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=600&q=80" },
+                { id: 2, title: "The Wedding Film", duration: "28:40", url: "https://assets.mixkit.co/videos/preview/mixkit-bridegroom-whispering-something-in-brides-ear-at-wedding-41587-large.mp4", meta: "Cinematic documentary mastercut.", img: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=600&q=80" },
+                { id: 3, title: "Wedding Highlights", duration: "08:15", url: "https://assets.mixkit.co/videos/preview/mixkit-bride-and-groom-holding-hands-and-walking-41588-large.mp4", meta: "The best moments combined.", img: "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=600&q=80" }
+            ],
+            fullEvents: [
+                { id: 4, title: "Full Video: Haldi", duration: "45:30", url: "https://assets.mixkit.co/videos/preview/mixkit-bridegroom-whispering-something-in-brides-ear-at-wedding-41587-large.mp4", meta: "Morning traditions and colors.", img: "https://images.unsplash.com/photo-1549417229-aa67d3263c09?auto=format&fit=crop&w=600&q=80" },
+                { id: 5, title: "Full Video: Mehandi", duration: "38:20", url: "https://assets.mixkit.co/videos/preview/mixkit-bride-and-groom-holding-hands-and-walking-41588-large.mp4", meta: "Mehandi application and fun.", img: "https://images.unsplash.com/photo-1469334031218-e382a71b716b?auto=format&fit=crop&w=600&q=80" },
+                { id: 6, title: "Full Video: Sangeet", duration: "1:15:00", url: "https://assets.mixkit.co/videos/preview/mixkit-wedding-shoot-of-the-bride-posing-for-photos-41582-large.mp4", meta: "Performances and family dances.", img: "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=600&q=80" }
+            ],
+            reels: [
+                { id: 101, title: "Bridal Entry Magic", url: "https://assets.mixkit.co/videos/preview/mixkit-bride-and-groom-holding-hands-and-walking-41584-large.mp4", img: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=400&q=80" },
+                { id: 102, title: "Haldi Madness", url: "https://assets.mixkit.co/videos/preview/mixkit-bride-and-groom-holding-hands-and-walking-41584-large.mp4", img: "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=400&q=80" },
+                { id: 103, title: "Couple Goals", url: "https://assets.mixkit.co/videos/preview/mixkit-bride-and-groom-holding-hands-and-walking-41584-large.mp4", img: "https://images.unsplash.com/photo-1549417229-aa67d3263c09?auto=format&fit=crop&w=400&q=80" }
+            ],
+            photos: [
+                "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=800&q=80",
+                "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=500&q=80",
+                "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=500&q=80",
+                "https://images.unsplash.com/photo-1549417229-aa67d3263c09?auto=format&fit=crop&w=500&q=80",
+                "https://images.unsplash.com/photo-1469334031218-e382a71b716b?auto=format&fit=crop&w=1000&q=80"
+            ],
+            pendingUploads: []
+        };
+
+        const STATE = { activeCategory: null, activeVideoIndex: null, castConnected: false, activeProfile: null, downloadsEnabled: true };
+
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            setTimeout(() => {
+                document.getElementById('studio-intro').classList.add('animate-fade-out');
+                setTimeout(() => {
+                    document.getElementById('studio-intro').style.display = 'none';
+                    document.getElementById('profile-gate').classList.add('opacity-100', 'pointer-events-auto');
+                    document.getElementById('profile-gate').classList.remove('pointer-events-none');
+                }, 800);
+            }, 3000);
+            renderVideoShelves();
+            renderPhotoVault();
+            setupPlayerSync();
+            
+            // Close active modals on Escape key
+            document.addEventListener('keydown', (e) => {
+                if(e.key === "Escape") {
+                    closeOTTTheatre();
+                    closeModal('modal-studio-admin');
+                    closeModal('modal-cast');
+                    closeModal('modal-guest-upload');
+                    closeModal('modal-download-vault');
+                }
+            });
+        });
+
+        function enterPlatform(profileName) {
+            STATE.activeProfile = profileName;
+            document.getElementById('profile-gate').classList.add('opacity-0', 'pointer-events-none');
+            setTimeout(() => {
+                document.getElementById('profile-gate').style.display = 'none';
+                document.getElementById('main-nav').classList.remove('opacity-0', 'pointer-events-none', '-translate-y-4');
+                document.getElementById('mob-nav').classList.remove('opacity-0', 'pointer-events-none');
+                showToast(`Signed in as ${profileName}`, "success");
+            }, 700);
+        }
+
+        function showToast(msg, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `p-4 rounded-xl shadow-2xl border bg-cinema-panel flex items-center text-xs font-bold tracking-wide transition-all duration-300 transform translate-y-2 opacity-0 z-[999] ${type === 'success' ? 'border-cinema-gold text-cinema-gold' : 'border-zinc-500 text-white'}`;
+            toast.innerHTML = `<i data-lucide="${type === 'success' ? 'check' : 'info'}" class="w-4 h-4 mr-3"></i><span>${msg}</span>`;
+            container.appendChild(toast);
+            lucide.createIcons();
+            setTimeout(() => toast.classList.remove('translate-y-2', 'opacity-0'), 10);
+            setTimeout(() => { toast.classList.add('opacity-0', 'translate-y-2'); setTimeout(() => toast.remove(), 300); }, 3500);
+        }
+
+        function renderVideoShelves() {
+            const renderCard = (film, category, idx) => `
+                <div class="min-w-[280px] md:min-w-[400px] cursor-pointer group relative" onclick="launchPremiumCinema('${category}', ${idx})">
+                    <div class="relative w-full aspect-video rounded-xl overflow-hidden border border-cinema-border group-hover:border-white/40 premium-transition shadow-lg">
+                        <img src="${film.img}" class="w-full h-full object-cover opacity-80 group-hover:scale-105 premium-transition">
+                        <div class="absolute inset-0 bg-black/20 group-hover:bg-transparent premium-transition flex items-center justify-center">
+                            <div class="w-12 h-12 rounded-full bg-black/60 backdrop-blur border border-white/20 flex items-center justify-center text-white opacity-0 group-hover:opacity-100 premium-transition"><i data-lucide="play" class="w-5 h-5 ml-1 fill-current"></i></div>
+                        </div>
+                        <div class="absolute bottom-3 right-3 bg-black/80 px-2 py-1 rounded text-[10px] font-bold font-mono text-white">${film.duration}</div>
+                    </div>
+                    <div class="absolute top-2 right-2 flex flex-col gap-2 opacity-0 group-hover:opacity-100 transition z-10">
+                        <button class="bg-black/80 p-2 rounded-full text-white hover:text-cinema-gold backdrop-blur" onclick="event.stopPropagation(); shareMedia('${film.title}', '${film.url}')" title="Share Link">
+                            <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                    <h5 class="mt-3 text-sm text-white font-medium group-hover:text-cinema-gold transition">${film.title}</h5>
+                    <p class="text-[10px] text-cinema-muted truncate">${film.meta}</p>
+                </div>`;
+
+            document.getElementById('shelf-premium').innerHTML = MASTER_DB.premiumFilms.map((f, i) => renderCard(f, 'premiumFilms', i)).join('');
+            document.getElementById('shelf-events').innerHTML = MASTER_DB.fullEvents.map((f, i) => renderCard(f, 'fullEvents', i)).join('');
+            
+            document.getElementById('shelf-reels').innerHTML = MASTER_DB.reels.map((reel, i) => `
+                <div class="min-w-[160px] md:min-w-[200px] aspect-[9/16] rounded-xl overflow-hidden relative group border border-cinema-border cursor-pointer shadow-lg" onclick="launchPremiumCinema('reels', ${i})">
+                    <img src="${reel.img}" class="w-full h-full object-cover opacity-80 group-hover:scale-105 premium-transition">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent flex flex-col justify-between p-4">
+                        <div class="flex justify-end">
+                            <button class="bg-black/60 p-2 rounded-full text-white hover:text-cinema-gold backdrop-blur transition" onclick="event.stopPropagation(); shareMedia('${reel.title}', '${reel.url}')">
+                                <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                        <div>
+                            <p class="text-xs font-bold text-white truncate drop-shadow">${reel.title}</p>
+                            <button class="mt-2 w-full bg-white/20 hover:bg-white hover:text-black text-white py-1.5 rounded text-[10px] uppercase font-bold transition backdrop-blur" onclick="event.stopPropagation(); openSingleDownloadGate()">Get Reel</button>
+                        </div>
+                    </div>
+                </div>`).join('');
+            lucide.createIcons();
+        }
+
+        function renderPhotoVault() {
+            const grid = document.getElementById('photo-grid-container');
+            grid.innerHTML = MASTER_DB.photos.map((url, i) => {
+                const spanClass = i % 5 === 0 ? 'row-span-2 col-span-2 md:col-span-1' : (i % 4 === 0 ? 'col-span-2' : '');
+                return `
+                <div class="rounded-xl overflow-hidden group cursor-pointer relative ${spanClass}">
+                    <img src="${url}" class="w-full h-full object-cover group-hover:scale-105 transition duration-700">
+                    <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition duration-300 flex items-center justify-center">
+                        <i data-lucide="zoom-in" class="text-white w-8 h-8"></i>
+                    </div>
+                </div>`;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        // Sharing Functionality
+        function shareMedia(title, url) {
+            if (navigator.share) {
+                navigator.share({ title: title, text: `Check out ${title} from our Wedding!`, url: 'https://wedcinema.com' })
+                .catch((error) => console.log('Error sharing', error));
+            } else {
+                const dummy = document.createElement('input');
+                document.body.appendChild(dummy);
+                dummy.value = `https://wedcinema.com/watch/${title.replace(/\s+/g, '-')}`;
+                dummy.select();
+                document.execCommand('copy');
+                document.body.removeChild(dummy);
+                showToast("Link copied to clipboard!", "success");
+            }
+        }
+
+        const vStream = document.getElementById('ott-core-stream');
+        const vSeeker = document.getElementById('ott-range-seeker');
+        const vFill = document.getElementById('ott-fill-progress');
+        let hudTimer;
+
+        function launchPremiumCinema(category, idx) {
+            if(STATE.castConnected) {
+                showToast(`Playing on TV`, 'success');
+                return;
+            }
+            STATE.activeCategory = category;
+            STATE.activeVideoIndex = idx;
+            const film = MASTER_DB[category][idx];
+            
+            document.getElementById('ott-lbl-title').innerText = film.title;
+            vStream.src = film.url;
+            
+            openModal('modal-ott-theatre');
+            document.getElementById('ott-buffer-loader').classList.remove('hidden');
+            
+            vStream.load();
+            vStream.play().then(() => updatePlayerHUD(true)).catch(() => updatePlayerHUD(false));
+            handlePlayerUIVisibility();
+        }
+
+        function setupPlayerSync() {
+            vStream.ontimeupdate = () => {
+                if(!vStream.duration) return;
+                const pct = (vStream.currentTime / vStream.duration) * 100;
+                vSeeker.value = pct;
+                vFill.style.width = `${pct}%`;
+                document.getElementById('ott-txt-current-time').innerText = formatTimeDuration(vStream.currentTime);
+                document.getElementById('ott-txt-duration').innerText = formatTimeDuration(vStream.duration);
+            };
+            vStream.onwaiting = () => document.getElementById('ott-buffer-loader').classList.remove('hidden');
+            vStream.onplaying = () => document.getElementById('ott-buffer-loader').classList.add('hidden');
+        }
+
+        function toggleOTTPlayback(e) {
+            if(e) e.stopPropagation();
+            if(vStream.paused) { vStream.play(); updatePlayerHUD(true); } 
+            else { vStream.pause(); updatePlayerHUD(false); }
+            handlePlayerUIVisibility();
+        }
+
+        function updatePlayerHUD(isPlaying) {
+            const btnCenter = document.getElementById('ott-icon-center-play');
+            const btnBottom = document.getElementById('ott-icon-bottom-play');
+            const centerTrigger = document.getElementById('ott-center-play-trigger');
+
+            if(isPlaying) {
+                if(btnCenter) btnCenter.setAttribute('data-lucide', 'pause');
+                if(btnBottom) btnBottom.setAttribute('data-lucide', 'pause');
+                centerTrigger.classList.add('opacity-0', 'scale-75');
+            } else {
+                if(btnCenter) btnCenter.setAttribute('data-lucide', 'play');
+                if(btnBottom) btnBottom.setAttribute('data-lucide', 'play');
+                centerTrigger.classList.remove('opacity-0', 'scale-75');
+            }
+            lucide.createIcons();
+        }
+
+        function handlePlayerUIVisibility() {
+            const hud = document.getElementById('ott-ui-hud-wrapper');
+            const modal = document.getElementById('modal-ott-theatre');
+            hud.classList.remove('opacity-0');
+            modal.style.cursor = 'default';
+            
+            clearTimeout(hudTimer);
+            if(!vStream.paused) {
+                hudTimer = setTimeout(() => { hud.classList.add('opacity-0'); modal.style.cursor = 'none'; }, 3000);
+            }
+        }
+
+        function executeVideoSeek(val) { if(vStream.duration) vStream.currentTime = (val / 100) * vStream.duration; handlePlayerUIVisibility(); }
+        function seekIncremental(sec) { vStream.currentTime += sec; handlePlayerUIVisibility(); }
+        function toggleVideoMute() { vStream.muted = !vStream.muted; document.getElementById('ott-icon-volume').setAttribute('data-lucide', vStream.muted ? 'volume-x' : 'volume-2'); lucide.createIcons(); }
+        function adjustPlayerVolume(val) { vStream.volume = val; vStream.muted = (val == 0); }
+        function executeFullscreenToggle() { const el = document.getElementById('modal-ott-theatre'); if(!document.fullscreenElement) el.requestFullscreen(); else document.exitFullscreen(); }
+        function triggerNativeShareFromPlayer() {
+            if(STATE.activeCategory && STATE.activeVideoIndex !== null) {
+                const f = MASTER_DB[STATE.activeCategory][STATE.activeVideoIndex];
+                shareMedia(f.title, f.url);
+            }
+        }
+        function closeOTTTheatre() {
+            vStream.pause();
+            closeModal('modal-ott-theatre');
+            if(document.fullscreenElement) document.exitFullscreen();
+        }
+
+        function openCastModal() { openModal('modal-cast'); }
+        function commitDevicePairHandshake(name) {
+            showToast(`Pairing with ${name}...`, "info");
+            setTimeout(() => {
+                STATE.castConnected = true;
+                document.getElementById('cast-setup-view').classList.add('hidden');
+                document.getElementById('cast-remote-view').classList.remove('hidden');
+                document.getElementById('remote-display-title').innerText = name;
+                document.getElementById('active-cast-banner').classList.remove('hidden');
+                showToast(`Success! Your phone is now a remote control.`, "success");
+            }, 1500);
+        }
+        function terminateCastBroadcast() {
+            STATE.castConnected = false;
+            document.getElementById('active-cast-banner').classList.add('hidden');
+            document.getElementById('cast-setup-view').classList.remove('hidden');
+            document.getElementById('cast-remote-view').classList.add('hidden');
+            showToast("Disconnected from TV.", "info");
+            closeModal('modal-cast');
+        }
+
+        function openUploadModal() { openModal('modal-guest-upload'); }
+        
+        function simulateGuestUpload(input) {
+            if(!input.files.length) return;
+            const ui = document.getElementById('upload-progress-ui');
+            const bar = document.getElementById('upload-bar');
+            const pct = document.getElementById('upload-pct');
+            const status = document.getElementById('upload-status');
+            
+            ui.classList.remove('hidden');
+            let p = 0;
+            const isVideo = input.files[0].type.startsWith('video');
+            
+            const int = setInterval(() => {
+                p += 20;
+                if(p >= 100) {
+                    p = 100;
+                    clearInterval(int);
+                    status.innerText = "Sent for Studio Approval";
+                    
+                    MASTER_DB.pendingUploads.push({
+                        id: Date.now(),
+                        type: isVideo ? 'video' : 'photo',
+                        name: input.files[0].name,
+                        author: STATE.activeProfile || "Guest",
+                        url: isVideo ? "https://assets.mixkit.co/videos/preview/mixkit-bride-and-groom-holding-hands-and-walking-41584-large.mp4" : "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=800&q=80",
+                        imgThumb: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=200&q=80"
+                    });
+                    renderAdminPending();
+                    
+                    showToast("Upload complete! Awaiting studio approval.", "success");
+                    setTimeout(() => { ui.classList.add('hidden'); closeModal('modal-guest-upload'); }, 2000);
+                }
+                bar.style.width = `${p}%`; pct.innerText = `${p}%`;
+            }, 300);
+        }
+
+        function renderAdminPending() {
+            const list = document.getElementById('admin-pending-list');
+            const badge = document.getElementById('pending-badge');
+            
+            if(MASTER_DB.pendingUploads.length > 0) {
+                badge.classList.remove('hidden');
+                badge.innerText = `${MASTER_DB.pendingUploads.length} New`;
+                list.innerHTML = MASTER_DB.pendingUploads.map(item => `
+                    <div class="flex items-center justify-between p-3 bg-zinc-900/50 hover:bg-zinc-900 rounded-lg border border-white/5 transition">
+                        <div class="flex items-center space-x-3">
+                            <div class="relative">
+                                <img src="${item.imgThumb}" class="w-10 h-10 rounded object-cover">
+                                <div class="absolute -top-1 -right-1 bg-cinema-gold text-black rounded-full p-0.5"><i data-lucide="${item.type === 'video' ? 'video' : 'image'}" class="w-2.5 h-2.5"></i></div>
+                            </div>
+                            <div>
+                                <p class="text-xs text-white font-medium truncate w-32">${item.name}</p>
+                                <p class="text-[9px] text-zinc-500">By: ${item.author}</p>
+                            </div>
+                        </div>
+                        <div class="flex space-x-2">
+                            <button onclick="approveUpload(${item.id})" class="w-8 h-8 rounded bg-green-900/30 text-green-500 hover:bg-green-600 hover:text-white transition flex items-center justify-center"><i data-lucide="check" class="w-4 h-4"></i></button>
+                            <button onclick="rejectUpload(${item.id})" class="w-8 h-8 rounded bg-red-900/30 text-red-500 hover:bg-red-600 hover:text-white transition flex items-center justify-center"><i data-lucide="trash" class="w-4 h-4"></i></button>
+                        </div>
+                    </div>`).join('');
+                lucide.createIcons();
+            } else {
+                badge.classList.add('hidden');
+                list.innerHTML = `<div class="p-4 text-center text-xs text-zinc-600 italic">No pending uploads from guests.</div>`;
+            }
+        }
+
+        function approveUpload(id) {
+            const index = MASTER_DB.pendingUploads.findIndex(p => p.id === id);
+            if(index > -1) {
+                const item = MASTER_DB.pendingUploads[index];
+                if(item.type === 'photo') {
+                    MASTER_DB.photos.unshift(item.url);
+                    renderPhotoVault();
+                } else {
+                    MASTER_DB.reels.unshift({ id: item.id, title: `Guest Cam: ${item.author}`, url: item.url, img: item.imgThumb });
+                    renderVideoShelves();
+                }
+                MASTER_DB.pendingUploads.splice(index, 1);
+                renderAdminPending();
+                showToast("Approved! Added to public gallery.", "success");
+            }
+        }
+
+        function rejectUpload(id) {
+            const index = MASTER_DB.pendingUploads.findIndex(p => p.id === id);
+            if(index > -1) {
+                MASTER_DB.pendingUploads.splice(index, 1);
+                renderAdminPending();
+                showToast("Upload rejected and removed.", "info");
+            }
+        }
+
+        function toggleDownloadVisibility(isEnabled) {
+            STATE.downloadsEnabled = isEnabled;
+            const dlBtn = document.getElementById('btn-download-hud');
+            if(isEnabled) dlBtn.classList.remove('hidden'); else dlBtn.classList.add('hidden');
+            showToast(isEnabled ? "Client downloads enabled" : "Client downloads disabled", "info");
+        }
+
+        function openDownloadVaultFromPlayer() { openSingleDownloadGate(); }
+        function openSingleDownloadGate() { openModal('modal-download-vault'); }
+        
+        function executeVaultDownload() {
+            const box = document.getElementById('vault-dl-progress-box');
+            const fill = document.getElementById('dl-vault-progress-fill');
+            const pct = document.getElementById('dl-vault-percentage-lbl');
+            const status = document.getElementById('dl-vault-status-lbl');
+            
+            box.classList.remove('hidden');
+            let p = 0; status.innerText = `Establishing Secure Link...`;
+            
+            const int = setInterval(() => {
+                p += 20;
+                if(p >= 100) {
+                    p = 100; clearInterval(int);
+                    status.innerText = "Download Successful";
+                    showToast(`File saved to device.`, "success");
+                    setTimeout(() => { box.classList.add('hidden'); closeModal('modal-download-vault'); }, 1500);
+                } else status.innerText = `Downloading...`;
+                fill.style.width = `${p}%`; pct.innerText = `${p}%`;
+            }, 400);
+        }
+
+        function openModal(id) { document.getElementById(id).classList.remove('hidden'); document.body.style.overflow = 'hidden'; setTimeout(() => document.getElementById(id).classList.remove('opacity-0'), 10); }
+        function closeModal(id) { document.getElementById(id).classList.add('opacity-0'); document.body.style.overflow = ''; setTimeout(() => document.getElementById(id).classList.add('hidden'), 300); }
+        function formatTimeDuration(s) { if(isNaN(s) || s < 0) return "00:00"; const m = Math.floor(s/60); const sc = Math.floor(s%60); return `${m.toString().padStart(2,'0')}:${sc.toString().padStart(2,'0')}`; }
+        
+        function switchTab(t) {
+            const cinemaView = document.getElementById('view-cinema');
+            const photoView = document.getElementById('view-photo');
+            const tabCinemaDesk = document.getElementById('tab-cinema');
+            const tabPhotoDesk = document.getElementById('tab-photo');
+            const tabCinemaMob = document.getElementById('mob-tab-cinema');
+            const tabPhotoMob = document.getElementById('mob-tab-photo');
+
+            if (t === 'cinema') {
+                cinemaView.classList.add('active'); photoView.classList.remove('active');
+                tabCinemaDesk.className = "px-8 py-2.5 rounded-full text-[10px] uppercase tracking-widest font-black bg-white text-black premium-transition shadow-lg";
+                tabPhotoDesk.className = "px-8 py-2.5 rounded-full text-[10px] uppercase tracking-widest font-black text-cinema-muted hover:text-white premium-transition";
+                tabCinemaMob.className = "flex-1 py-3.5 rounded-full text-[10px] uppercase tracking-widest font-bold bg-white text-black premium-transition shadow-lg";
+                tabPhotoMob.className = "flex-1 py-3.5 rounded-full text-[10px] uppercase tracking-widest font-bold text-cinema-muted premium-transition";
+            } else {
+                photoView.classList.add('active'); cinemaView.classList.remove('active');
+                tabPhotoDesk.className = "px-8 py-2.5 rounded-full text-[10px] uppercase tracking-widest font-black bg-white text-black premium-transition shadow-lg";
+                tabCinemaDesk.className = "px-8 py-2.5 rounded-full text-[10px] uppercase tracking-widest font-black text-cinema-muted hover:text-white premium-transition";
+                tabPhotoMob.className = "flex-1 py-3.5 rounded-full text-[10px] uppercase tracking-widest font-bold bg-white text-black premium-transition shadow-lg";
+                tabCinemaMob.className = "flex-1 py-3.5 rounded-full text-[10px] uppercase tracking-widest font-bold text-cinema-muted premium-transition";
+            }
+            window.scrollTo({top: 0, behavior: 'smooth'});
+        }
+
+        // --- STEP 6: DYNAMIC TRANSCODER & VIDEO DELIVERY SIMULATION ---
+        function switchAdminTab(targetTab) {
+            const tabs = ['ingest', 'rules', 'storage'];
+            tabs.forEach(t => {
+                const btn = document.getElementById(`admin-tab-${t}`);
+                const panel = document.getElementById(`admin-panel-${t}`);
+                if(t === targetTab) {
+                    btn.className = "px-5 py-2.5 text-xs font-black uppercase tracking-widest border-b-2 border-cinema-gold text-cinema-gold transition";
+                    panel.classList.remove('hidden');
+                } else {
+                    btn.className = "px-5 py-2.5 text-xs font-black uppercase tracking-widest border-b-2 border-transparent text-zinc-400 hover:text-white transition";
+                    panel.classList.add('hidden');
+                }
+            });
+        }
+
+        let pipelineInterval = null;
+        function startSimulatedPipeline() {
+            if(pipelineInterval) clearInterval(pipelineInterval);
+            
+            const category = document.getElementById('ingest-category').value;
+            const title = document.getElementById('ingest-deliverable').value;
+            const fileSize = document.getElementById('ingest-size').value;
+            const meta = document.getElementById('ingest-meta').value;
+            
+            const logBox = document.getElementById('ffmpeg-pipeline-logs');
+            const bar = document.getElementById('pipeline-bar');
+            const pctText = document.getElementById('pipeline-pct');
+            const statusText = document.getElementById('pipeline-status');
+            
+            const addLog = (msg, color = 'text-zinc-400') => {
+                const log = document.createElement('p');
+                log.className = `${color} leading-normal border-b border-zinc-900/50 pb-1.5 mb-1.5`;
+                log.innerHTML = `<span class="text-cinema-gold font-bold">[${new Date().toLocaleTimeString()}]</span> ${msg}`;
+                logBox.appendChild(log);
+                logBox.scrollTop = logBox.scrollHeight;
+            };
+
+            logBox.innerHTML = ''; // Clear previous logs
+            addLog(`Initializing TUS Resumable Connection for: ${title} (${fileSize} GB)...`, 'text-blue-400');
+            
+            let stage = 'upload'; // upload -> transcode -> deploy -> done
+            let pct = 0;
+            statusText.innerText = "TUS Chunking...";
+            
+            // Resolution status array
+            const ladders = ['240p', '480p', '720p', '1080p', '2k', '4k'];
+            ladders.forEach(res => {
+                const badge = document.getElementById(`ladder-${res}`);
+                badge.className = "bg-black border border-zinc-800 p-2 text-center rounded opacity-40 transition";
+                badge.querySelector('p:last-child').innerText = "Pending";
+                badge.querySelector('p:last-child').className = "text-[10px] text-zinc-400 mt-1";
+            });
+
+            pipelineInterval = setInterval(() => {
+                pct += 5;
+                if (pct > 100) pct = 100;
+
+                bar.style.width = `${pct}%`;
+                pctText.innerText = `${pct}%`;
+
+                if (stage === 'upload') {
+                    const chunkIndex = Math.floor((pct / 35) * (fileSize * 4));
+                    const totalChunks = Math.ceil(fileSize * 4);
+                    statusText.innerText = "TUS uploading chunks...";
+                    addLog(`Chunk Ingest: Processing slice part_${chunkIndex} of ${totalChunks} successfully. Speed: 92 MB/s`, 'text-zinc-400');
+                    
+                    if (pct >= 35) {
+                        stage = 'transcode';
+                        addLog(`Ingestion Assembly completed. Passing file stream to FFmpeg Pipeline Engine...`, 'text-green-400 animate-pulse');
+                    }
+                } 
+                else if (stage === 'transcode') {
+                    statusText.innerText = "FFmpeg adaptive encoding...";
+                    
+                    if (pct >= 45 && pct < 55) {
+                        markLadderActive('240p');
+                        addLog(`FFmpeg -> Encoding Profile: 240p Web Stream (Target bitrate: 400kbps)`, 'text-yellow-500');
+                    } else if (pct >= 55 && pct < 65) {
+                        markLadderSuccess('240p');
+                        markLadderActive('480p');
+                        addLog(`FFmpeg -> Encoding Profile: 480p Standard (Target bitrate: 1200kbps)`, 'text-yellow-500');
+                    } else if (pct >= 65 && pct < 75) {
+                        markLadderSuccess('480p');
+                        markLadderActive('720p');
+                        addLog(`FFmpeg -> Encoding Profile: 720p HD Ready (Target bitrate: 2500kbps)`, 'text-yellow-500');
+                    } else if (pct >= 75 && pct < 85) {
+                        markLadderSuccess('720p');
+                        markLadderActive('1080p');
+                        addLog(`FFmpeg -> Encoding Profile: 1080p Full HD (Target bitrate: 5000kbps)`, 'text-yellow-500');
+                    } else if (pct >= 85 && pct < 90) {
+                        markLadderSuccess('1080p');
+                        markLadderActive('2k');
+                        addLog(`FFmpeg -> Encoding Profile: 2K Quad-HD (Target bitrate: 9000kbps)`, 'text-yellow-500');
+                    } else if (pct >= 90 && pct < 95) {
+                        markLadderSuccess('2k');
+                        markLadderActive('4k');
+                        addLog(`FFmpeg -> Encoding Profile: 4K Ultra-HD Master (Target bitrate: 15000kbps)`, 'text-yellow-500');
+                    }
+
+                    if (pct >= 95) {
+                        markLadderSuccess('4k');
+                        stage = 'deploy';
+                        addLog(`HLS Master Manifest (.m3u8) generated successfully! Deploying to Backblaze B2 Storage...`, 'text-green-400 font-bold');
+                    }
+                } 
+                else if (stage === 'deploy') {
+                    statusText.innerText = "Backblaze B2 Deploying...";
+                    addLog(`B2 Linking: Writing multi-bitrate chunks directly to Backblaze premium cloud bucket...`, 'text-blue-300');
+                    
+                    if (pct >= 100) {
+                        clearInterval(pipelineInterval);
+                        pipelineInterval = null;
+                        statusText.innerText = "Manifest Ready";
+                        addLog(`All video streams deployed to CDN successfully! Content is Live!`, 'text-cinema-gold font-bold');
+                        
+                        // Push new video live to global state database
+                        const newVideoItem = {
+                            id: Date.now(),
+                            title: title,
+                            duration: "03:40",
+                            url: "https://assets.mixkit.co/videos/preview/mixkit-wedding-shoot-of-the-bride-posing-for-photos-41582-large.mp4",
+                            meta: meta,
+                            img: MASTER_DB.premiumFilms[0].img
+                        };
+
+                        if (category === 'premiumFilms') {
+                            MASTER_DB.premiumFilms.unshift(newVideoItem);
+                        } else {
+                            MASTER_DB.fullEvents.unshift(newVideoItem);
+                        }
+
+                        renderVideoShelves();
+                        showToast(`New Deliverable Live: "${title}" added!`, "success");
+                    }
+                }
+            }, 500);
+        }
+
+        function markLadderActive(res) {
+            const badge = document.getElementById(`ladder-${res}`);
+            badge.className = "bg-yellow-950/20 border border-yellow-700/50 p-2 text-center rounded transition animate-pulse";
+            badge.querySelector('p:last-child').innerText = "Encoding...";
+            badge.querySelector('p:last-child').className = "text-[10px] text-yellow-500 mt-1";
+        }
+
+        function markLadderSuccess(res) {
+            const badge = document.getElementById(`ladder-${res}`);
+            badge.className = "bg-green-950/20 border border-green-700/50 p-2 text-center rounded transition";
+            badge.querySelector('p:last-child').innerText = "Complete";
+            badge.querySelector('p:last-child').className = "text-[10px] text-green-500 mt-1";
+        }
+    </script>
+</body>
+</html>
