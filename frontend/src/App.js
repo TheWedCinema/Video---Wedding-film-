@@ -540,6 +540,8 @@ function Landing() {
   );
 }
 
+const ADMIN_ROLES = ["super_admin"];
+
 function App() {
   return (
     <AuthProvider>
@@ -550,7 +552,7 @@ function App() {
           <Route path="/auth/callback" element={<AuthCallback />} />
           <Route path="/w/:slug" element={<WeddingPlayer />} />
           <Route path="/studio" element={<ProtectedRoute><StudioOS /></ProtectedRoute>} />
-          <Route path="/admin" element={<RequireRole roles={["super_admin"]}><AdminPanel /></RequireRole>} />
+          <Route path="/admin" element={<RequireRole roles={ADMIN_ROLES}><AdminPanel /></RequireRole>} />
         </Routes>
       </BrowserRouter>
     </AuthProvider>

@@ -113,6 +113,7 @@ async def auth_session(payload: AuthSessionRequest, response: Response):
         raise HTTPException(status_code=502, detail="Malformed auth response")
 
     existing = await db.photographers.find_one({"email": email}, {"_id": 0})
+    role = existing.get("role", "photographer") if existing else "photographer"
     if existing:
         user_id = existing["user_id"]
         await db.photographers.update_one(
