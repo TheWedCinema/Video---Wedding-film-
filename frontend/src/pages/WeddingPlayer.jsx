@@ -8,6 +8,7 @@ import { BRAND_STRAPLINE } from "@/constants/brand";
 import { HERO_FADE_IN } from "@/constants/motion";
 import { SHARE_COPIED_RESET_MS } from "@/constants/timings";
 import useWeddingMeta from "@/hooks/useWeddingMeta";
+import useStudioBranding from "@/hooks/useStudioBranding";
 import PinGate from "@/pages/wedding/PinGate";
 import ProfileSelect from "@/pages/wedding/ProfileSelect";
 import PlayerOverlay from "@/pages/wedding/PlayerOverlay";
@@ -18,9 +19,13 @@ import StudioCard from "@/pages/wedding/StudioCard";
 import RawArchivesUpsell from "@/pages/wedding/RawArchivesUpsell";
 import NeuralScan from "@/pages/wedding/NeuralScan";
 
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+const API = `${BACKEND_URL}/api`;
+
 function WeddingPlayer() {
   const { slug } = useParams();
   const { meta, error } = useWeddingMeta(slug);
+  const brand = useStudioBranding(slug);
   const [wedding, setWedding] = useState(null);
   const [profile, setProfile] = useState(null);
   const [playing, setPlaying] = useState(null);
@@ -57,6 +62,9 @@ function WeddingPlayer() {
 
   const trailerItem = { id: "trailer", title: "Trailer", url: wedding.trailer_url };
   const firstFeature = wedding.rows[0].items[0];
+  const wmSrc = brand?.apply_photos
+    ? (src) => `${API}/weddings/${slug}/wm?src=${encodeURIComponent(src)}`
+    : undefined;
 
   return (
     <div className="min-h-screen bg-black" data-testid="ott-experience">
@@ -149,7 +157,7 @@ function WeddingPlayer() {
       ) : (
         <div className="pt-6">
           <NeuralScan />
-          <PhotoVault photos={wedding.photos} />
+          <PhotoVault photos={wedding.photos} wmSrc={wmSrc} />
         </div>
       )}
 
@@ -163,7 +171,7 @@ function WeddingPlayer() {
       </footer>
 
       <AnimatePresence>
-        {playing && <PlayerOverlay src={playing.url} title={playing.title} onClose={() => setPlaying(null)} />}
+        {playing && <PlayerOverlay src={playing.url} title={playing.title} brand={brand} onClose={() => setPlaying(null)} />}
       </AnimatePresence>
       <TvModal open={tvOpen} onClose={() => setTvOpen(false)} />
     </div>

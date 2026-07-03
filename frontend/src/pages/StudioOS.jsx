@@ -10,6 +10,7 @@ import IngestTab from "@/pages/studio/IngestTab";
 import RulesTab from "@/pages/studio/RulesTab";
 import StorageTab from "@/pages/studio/StorageTab";
 import GalleryTab from "@/pages/studio/GalleryTab";
+import BrandingTab from "@/pages/studio/BrandingTab";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
@@ -19,6 +20,7 @@ const TABS = [
   { id: "rules",   label: "Delivery Rules" },
   { id: "storage", label: "Storage & Engagement" },
   { id: "gallery", label: "Photo Categories" },
+  { id: "branding", label: "Brand Watermark" },
 ];
 
 function StudioOS() {
@@ -123,6 +125,7 @@ function StudioOS() {
         {tab === "rules" && <RulesTab data={data} rules={rules} setRules={setRules} />}
         {tab === "storage" && <StorageTab data={data} />}
         {tab === "gallery" && <GalleryTab />}
+        {tab === "branding" && <BrandingTab />}
 
         <footer className="mt-20 pt-8 border-t border-white/5 text-center">
           <p className="font-sans-twc text-[11px] uppercase tracking-[0.28em] text-zinc-500" data-testid="brand-strapline">{BRAND_STRAPLINE}</p>

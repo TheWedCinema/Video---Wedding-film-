@@ -10,13 +10,13 @@ function categoryOf(index) {
   return CATEGORIES[1 + (index % (CATEGORIES.length - 1))];
 }
 
-export default function PhotoVault({ photos }) {
+export default function PhotoVault({ photos, wmSrc }) {
   const [filter, setFilter] = useState("ALL");
   const [favorites, setFavorites] = useState(new Set());
 
   const enriched = useMemo(
-    () => photos.map((src, i) => ({ src, category: categoryOf(i) })),
-    [photos],
+    () => photos.map((src, i) => ({ src, display: wmSrc ? wmSrc(src) : src, category: categoryOf(i) })),
+    [photos, wmSrc],
   );
 
   const visible = filter === "ALL" ? enriched : enriched.filter((p) => p.category === filter);
@@ -80,7 +80,7 @@ export default function PhotoVault({ photos }) {
         <div className="columns-2 md:columns-3 lg:columns-4 gap-4 space-y-4">
           {visible.map((p) => (
             <div key={p.src} className="break-inside-avoid overflow-hidden rounded-md group cursor-zoom-in relative" data-testid={`photo-${photos.indexOf(p.src)}`}>
-              <img src={p.src} alt="" loading="lazy" className="w-full h-auto transition-transform duration-700 group-hover:scale-105" />
+              <img src={p.display} alt="" loading="lazy" className="w-full h-auto transition-transform duration-700 group-hover:scale-105" />
               <div className="absolute inset-x-0 bottom-0 p-3 flex items-center justify-between opacity-0 group-hover:opacity-100 transition bg-gradient-to-t from-black/80 to-transparent">
                 <span className="font-sans-twc text-[10px] uppercase tracking-[0.22em] text-[#D4AF37]">/{p.category}</span>
                 <button

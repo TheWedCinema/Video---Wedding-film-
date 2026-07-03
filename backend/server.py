@@ -1,9 +1,11 @@
 from fastapi import FastAPI, APIRouter, HTTPException, Request, Response
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, RedirectResponse
+from watermark import composite_watermark, decode_logo, POSITIONS as WATERMARK_POSITIONS
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 import os
+import base64
 import logging
 import httpx
 from pathlib import Path
@@ -637,6 +639,201 @@ async def sync_photo_category(cat_id: str, request: Request):
         "items": items,
         "synced_at": synced_at,
     }
+
+
+# ---------- Watermark / Brand Logo Engine ----------
+MAX_LOGO_BYTES = 2 * 1024 * 1024  # 2 MB
+ALLOWED_IMAGE_HOSTS = {
+    "images.unsplash.com", "images.pexels.com",
+    "raw.githubusercontent.com", "commondatastorage.googleapis.com",
+}
+DEFAULT_BRANDING = {
+    "enabled": True,
+    "position": "bottom-right",
+    "opacity": 0.6,
+    "scale": 0.16,
+    "apply_photos": True,
+    "apply_video": True,
+    "text_fallback": "",
+}
+PREVIEW_SAMPLE_URL = "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1200&q=80"
+
+# In-memory caches: raw source images + composited results
+_SRC_CACHE: dict = {}
+_WM_CACHE: dict = {}
+_WM_CACHE_MAX = 64
+
+
+class BrandingUpdate(BaseModel):
+    enabled: bool = True
+    position: str = "bottom-right"
+    opacity: float = Field(0.6, ge=0.05, le=1.0)
+    scale: float = Field(0.16, ge=0.05, le=0.4)
+    apply_photos: bool = True
+    apply_video: bool = True
+    text_fallback: str = Field("", max_length=60)
+
+
+class LogoUpload(BaseModel):
+    logo_b64: str
+
+
+def _branding_response(doc: Optional[dict]) -> dict:
+    settings = {**DEFAULT_BRANDING, **{k: doc[k] for k in DEFAULT_BRANDING if doc and k in doc}} if doc else dict(DEFAULT_BRANDING)
+    logo_data_url = None
+    if doc and doc.get("logo_b64"):
+        logo_data_url = f"data:image/{doc.get('logo_format', 'png')};base64,{doc['logo_b64']}"
+    return {**settings, "logo": logo_data_url, "has_logo": bool(logo_data_url), "updated_at": (doc or {}).get("updated_at")}
+
+
+async def _fetch_image_bytes(url: str) -> bytes:
+    if url in _SRC_CACHE:
+        return _SRC_CACHE[url]
+    async with httpx.AsyncClient(timeout=15.0, follow_redirects=True) as http:
+        try:
+            r = await http.get(url)
+        except httpx.HTTPError:
+            raise HTTPException(status_code=502, detail="Unable to fetch source image")
+    if r.status_code != 200:
+        raise HTTPException(status_code=502, detail=f"Source image error: {r.status_code}")
+    if len(_SRC_CACHE) > 48:
+        _SRC_CACHE.clear()
+    _SRC_CACHE[url] = r.content
+    return r.content
+
+
+def _decoded_logo_bytes(doc: Optional[dict]) -> Optional[bytes]:
+    if doc and doc.get("logo_b64"):
+        return base64.b64decode(doc["logo_b64"])
+    return None
+
+
+async def _active_branding_doc() -> Optional[dict]:
+    """Demo mapping: weddings are in-memory, so the most recently updated
+    enabled branding doc is treated as the owning studio's branding."""
+    return await db.studio_branding.find_one(
+        {"enabled": True}, {"_id": 0}, sort=[("updated_at", -1)]
+    )
+
+
+@api_router.get("/studio/branding")
+async def get_branding(request: Request) -> dict:
+    user = await _require_role(request, "super_admin", "photographer")
+    doc = await db.studio_branding.find_one({"user_id": user["user_id"]}, {"_id": 0})
+    return _branding_response(doc)
+
+
+@api_router.put("/studio/branding")
+async def save_branding(payload: BrandingUpdate, request: Request) -> dict:
+    user = await _require_role(request, "super_admin", "photographer")
+    if payload.position not in WATERMARK_POSITIONS:
+        raise HTTPException(status_code=400, detail=f"Invalid position. Use one of: {', '.join(WATERMARK_POSITIONS)}")
+    now = datetime.now(timezone.utc).isoformat()
+    await db.studio_branding.update_one(
+        {"user_id": user["user_id"]},
+        {"$set": {**payload.model_dump(), "updated_at": now}, "$setOnInsert": {"created_at": now}},
+        upsert=True,
+    )
+    _WM_CACHE.clear()
+    await _audit("branding.update", user["user_id"], meta=payload.model_dump())
+    doc = await db.studio_branding.find_one({"user_id": user["user_id"]}, {"_id": 0})
+    return _branding_response(doc)
+
+
+@api_router.post("/studio/branding/logo")
+async def upload_branding_logo(payload: LogoUpload, request: Request) -> dict:
+    user = await _require_role(request, "super_admin", "photographer")
+    try:
+        raw, fmt = decode_logo(payload.logo_b64)
+    except Exception:
+        raise HTTPException(status_code=400, detail="Invalid image. Upload a PNG or JPG logo.")
+    if len(raw) > MAX_LOGO_BYTES:
+        raise HTTPException(status_code=413, detail="Logo too large (max 2 MB)")
+    now = datetime.now(timezone.utc).isoformat()
+    await db.studio_branding.update_one(
+        {"user_id": user["user_id"]},
+        {"$set": {"logo_b64": base64.b64encode(raw).decode(), "logo_format": fmt, "updated_at": now},
+         "$setOnInsert": {**DEFAULT_BRANDING, "created_at": now}},
+        upsert=True,
+    )
+    _WM_CACHE.clear()
+    await _audit("branding.logo_upload", user["user_id"], meta={"format": fmt, "bytes": len(raw)})
+    doc = await db.studio_branding.find_one({"user_id": user["user_id"]}, {"_id": 0})
+    return _branding_response(doc)
+
+
+@api_router.delete("/studio/branding/logo")
+async def delete_branding_logo(request: Request) -> dict:
+    user = await _require_role(request, "super_admin", "photographer")
+    now = datetime.now(timezone.utc).isoformat()
+    await db.studio_branding.update_one(
+        {"user_id": user["user_id"]},
+        {"$unset": {"logo_b64": "", "logo_format": ""}, "$set": {"updated_at": now}},
+    )
+    _WM_CACHE.clear()
+    await _audit("branding.logo_delete", user["user_id"])
+    doc = await db.studio_branding.find_one({"user_id": user["user_id"]}, {"_id": 0})
+    return _branding_response(doc)
+
+
+@api_router.get("/studio/branding/preview")
+async def branding_preview(request: Request) -> Response:
+    """Composite the photographer's current branding onto a sample wedding photo."""
+    user = await _require_role(request, "super_admin", "photographer")
+    doc = await db.studio_branding.find_one({"user_id": user["user_id"]}, {"_id": 0})
+    settings = _branding_response(doc)
+    src_bytes = await _fetch_image_bytes(PREVIEW_SAMPLE_URL)
+    out = composite_watermark(
+        src_bytes,
+        _decoded_logo_bytes(doc),
+        settings["text_fallback"],
+        position=settings["position"],
+        opacity=settings["opacity"],
+        scale=settings["scale"],
+    )
+    return Response(content=out, media_type="image/jpeg", headers={"Cache-Control": "no-store"})
+
+
+@api_router.get("/weddings/{slug}/branding")
+async def wedding_branding(slug: str) -> dict:
+    """Public branding payload for the OTT player (video channel-bug overlay)."""
+    if slug not in WEDDINGS:
+        raise HTTPException(status_code=404, detail="Wedding not found")
+    doc = await _active_branding_doc()
+    if not doc:
+        return {"enabled": False}
+    return _branding_response(doc)
+
+
+@api_router.get("/weddings/{slug}/wm")
+async def wedding_watermarked_image(slug: str, src: str) -> Response:
+    """Serve a photo with the studio's logo burned on (real Pillow composite)."""
+    if slug not in WEDDINGS:
+        raise HTTPException(status_code=404, detail="Wedding not found")
+    host = httpx.URL(src).host
+    if host not in ALLOWED_IMAGE_HOSTS:
+        raise HTTPException(status_code=400, detail="Image host not allowed")
+    doc = await _active_branding_doc()
+    if not doc or not doc.get("apply_photos", True):
+        return RedirectResponse(url=src, status_code=302)
+    cache_key = (src, doc.get("updated_at"))
+    if cache_key in _WM_CACHE:
+        out = _WM_CACHE[cache_key]
+    else:
+        src_bytes = await _fetch_image_bytes(src)
+        settings = _branding_response(doc)
+        out = composite_watermark(
+            src_bytes,
+            _decoded_logo_bytes(doc),
+            settings["text_fallback"],
+            position=settings["position"],
+            opacity=settings["opacity"],
+            scale=settings["scale"],
+        )
+        if len(_WM_CACHE) >= _WM_CACHE_MAX:
+            _WM_CACHE.clear()
+        _WM_CACHE[cache_key] = out
+    return Response(content=out, media_type="image/jpeg", headers={"Cache-Control": "public, max-age=3600"})
 
 
 app.include_router(api_router)

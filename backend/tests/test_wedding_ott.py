@@ -20,14 +20,14 @@ class TestWeddingMeta:
         r = client.get(f"{API}/weddings/aanya-vikram/meta", timeout=15)
         assert r.status_code == 200, r.text
         d = r.json()
-        for k in ["slug", "couple", "date", "venue", "studio", "poster_image", "logline", "episode_count"]:
+        for k in ["slug", "couple", "date", "venue", "studio", "poster_image", "logline", "row_count"]:
             assert k in d, f"missing {k}"
         assert d["slug"] == "aanya-vikram"
         assert d["couple"] == "Aanya & Vikram"
-        assert d["episode_count"] == 4
-        # meta should NOT include trailer/episodes URLs
+        assert d["row_count"] == 3
+        # meta should NOT include trailer/row URLs
         assert "trailer_url" not in d
-        assert "episodes" not in d
+        assert "rows" not in d
 
     def test_meta_not_found(self, client):
         r = client.get(f"{API}/weddings/nonexistent/meta", timeout=15)
@@ -48,10 +48,11 @@ class TestWeddingUnlock:
         d = r.json()
         assert d["couple"] == "Aanya & Vikram"
         assert "trailer_url" in d and d["trailer_url"].startswith("http")
-        assert isinstance(d["episodes"], list) and len(d["episodes"]) == 4
-        titles = [e["title"] for e in d["episodes"]]
-        assert titles == ["Haldi", "Mehndi", "Sangeet", "Ceremony"]
-        for e in d["episodes"]:
+        assert isinstance(d["rows"], list) and len(d["rows"]) == 3
+        archives = next(r for r in d["rows"] if r["id"] == "archives")
+        titles = [e["title"] for e in archives["items"]]
+        assert titles == ["Full Video: Haldi", "Full Video: Mehandi", "Full Video: Sangeet", "Full Video: Ceremony"]
+        for e in archives["items"]:
             for k in ["url", "thumb", "duration", "synopsis", "title", "id"]:
                 assert k in e, f"episode missing {k}"
 
